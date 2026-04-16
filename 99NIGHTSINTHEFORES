@@ -1,0 +1,149 @@
+--// PLAYER SETUP
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hum = char:WaitForChild("Humanoid")
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+player.CharacterAdded:Connect(function(newChar)
+    char = newChar
+    hum = char:WaitForChild("Humanoid")
+    hrp = char:WaitForChild("HumanoidRootPart")
+end)
+
+--// GUI
+local gui = Instance.new("ScreenGui", game.CoreGui)
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,400,0,300)
+main.Position = UDim2.new(0.3,0,0.3,0)
+main.BackgroundColor3 = Color3.fromRGB(60,0,0)
+main.Active = true
+main.Draggable = true
+
+-- TITLE
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,50)
+title.Text = "🕷️ Skull Hub"
+title.BackgroundColor3 = Color3.fromRGB(120,0,0)
+title.TextColor3 = Color3.new(1,1,1)
+
+-- TAB FRAME
+local tabFrame = Instance.new("Frame", main)
+tabFrame.Position = UDim2.new(0,0,0,100)
+tabFrame.Size = UDim2.new(1,0,1,-100)
+tabFrame.BackgroundColor3 = Color3.fromRGB(40,0,0)
+
+-- SECTIONS
+local function makeSection()
+    local f = Instance.new("Frame", tabFrame)
+    f.Size = UDim2.new(1,0,1,0)
+    f.BackgroundTransparency = 1
+    f.Visible = false
+    return f
+end
+
+local mainSec = makeSection()
+local autoSec = makeSection()
+local playerSec = makeSection()
+local credSec = makeSection()
+mainSec.Visible = true
+
+-- SWITCH
+local function switch(sec)
+    mainSec.Visible=false
+    autoSec.Visible=false
+    playerSec.Visible=false
+    credSec.Visible=false
+    sec.Visible=true
+end
+
+-- TABS
+local function tab(name,pos,sec)
+    local b = Instance.new("TextButton", main)
+    b.Size = UDim2.new(0,90,0,30)
+    b.Position = UDim2.new(0,pos,0,60)
+    b.Text = name
+    b.BackgroundColor3 = Color3.fromRGB(100,0,0)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.MouseButton1Click:Connect(function()
+        switch(sec)
+    end)
+end
+
+tab("Main",10,mainSec)
+tab("Auto",110,autoSec)
+tab("Player",210,playerSec)
+tab("Credits",310,credSec)
+
+-- MAIN
+local welcome = Instance.new("TextLabel", mainSec)
+welcome.Size = UDim2.new(1,0,0,50)
+welcome.Text = "Welcome to Skull Hub 🕷️"
+welcome.TextColor3 = Color3.new(1,1,1)
+welcome.BackgroundTransparency = 1
+
+--// AUTO FARM (CHESTS)
+local farming = false
+
+local function getNearestChest()
+    local closest = nil
+    local shortest = math.huge
+
+    for _,v in pairs(workspace:GetDescendants()) do
+        if v:IsA("Part") and v.Name:lower():find("chest") then
+            local dist = (hrp.Position - v.Position).Magnitude
+            if dist < shortest then
+                shortest = dist
+                closest = v
+            end
+        end
+    end
+
+    return closest
+end
+
+local autoBtn = Instance.new("TextButton", autoSec)
+autoBtn.Size = UDim2.new(0,200,0,40)
+autoBtn.Position = UDim2.new(0,20,0,20)
+autoBtn.Text = "Auto Farm: OFF"
+
+autoBtn.MouseButton1Click:Connect(function()
+    farming = not farming
+    autoBtn.Text = "Auto Farm: "..(farming and "ON" or "OFF")
+
+    if farming then
+        task.spawn(function()
+            while farming do
+                task.wait(0.2)
+
+                local chest = getNearestChest()
+
+                if chest and char and hum and hrp then
+                    hum:MoveTo(chest.Position)
+
+                    repeat
+                        task.wait(0.1)
+                    until not farming or not chest or (hrp.Position - chest.Position).Magnitude < 5
+                end
+            end
+        end)
+    end
+end)
+
+--// PLAYER TAB
+local speedBtn = Instance.new("TextButton", playerSec)
+speedBtn.Size = UDim2.new(0,200,0,40)
+speedBtn.Position = UDim2.new(0,20,0,20)
+speedBtn.Text = "Speed Boost"
+
+speedBtn.MouseButton1Click:Connect(function()
+    hum.WalkSpeed = 30
+end)
+
+--// CREDITS TAB (BOTTOM TEXT)
+local credits = Instance.new("TextLabel", credSec)
+credits.Size = UDim2.new(1,0,0,50)
+credits.Position = UDim2.new(0,0,1,-50)
+credits.BackgroundTransparency = 1
+credits.TextColor3 = Color3.new(1,1,1)
+credits.Text = "Made by Travis Scripts"
